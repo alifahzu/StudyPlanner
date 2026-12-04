@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-font="rounded">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✦ Study Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-logo-mark" aria-hidden="true">✦</div>
+      <div class="header-titles">
+        <h1 class="app-title">Study<span class="title-accent">Planner</span></h1>
+        <p class="app-greeting" id="greetingText">Selamat pagi! ☀️</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="header-date" id="headerDate">— —</span>
+      <button class="btn-quick-add" id="btnQuickAdd" title="Tambah Cepat">＋ Tambah</button>
+    </div>
+  </header>
+
+  <!-- NAV BAR -->
+  <nav class="app-nav">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-page="dashboard">🏠 Dashboard</button>
+      <button class="nav-tab" data-page="schedule">🗓 Kalender</button>
+      <button class="nav-tab" data-page="profile">🪪 ID Card</button>
+      <button class="nav-tab" data-page="folders">📁 Courses</button>
+    </div>
+    <div class="nav-controls">
+      <div class="font-switcher" title="Ganti Font">
+        <button class="btn-font active" data-font="rounded" title="Rounded">Aa</button>
+        <button class="btn-font" data-font="clean" title="Clean">Aa</button>
+        <button class="btn-font" data-font="retro" title="Retro">Aa</button>
+      </div>
+      <button class="btn-theme" id="btnTheme" title="Ganti Tema">
+        <span class="theme-icon-light">🌸 Light</span>
+        <span class="theme-icon-dark">🌙 Dark</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MAIN
+  ═══════════════════════════════════════════════════════════ -->
+  <main class="app-main">
+
+    <!-- ───────────────────────────────────────────────────────
+         PAGE 1 — DASHBOARD & TASKS
+    ─────────────────────────────────────────────────────────── -->
+    <section class="page active" id="page-dashboard">
+      <div class="dashboard-layout">
+
+        <!-- Left sidebar: full mini ID card (Student Pass) + progress -->
+        <aside class="dashboard-sidebar">
+
+          <!-- Full Student Pass preview (matches #idCard design) -->
+          <div class="mini-id-card-wrap">
+            <div class="profile-preview-card id-card" id="previewCardMini" data-card-color="blue">
+              <!-- Holographic shimmer overlay (dark mode) -->
+              <div class="holo-shine" aria-hidden="true"></div>
+              <!-- Card stickers layer -->
+              <div class="card-stickers" id="miniStickers"></div>
+              <!-- Header strip -->
+              <div class="card-header-strip">
+                <div class="card-header-left">
+                  <span class="card-brand">✦ STUDY PASS</span>
+                  <span class="card-school" id="miniSchoolDisplay">Universitas</span>
+                </div>
+                <span class="card-year" id="miniCardYear">2026</span>
+              </div>
+              <!-- Main body: avatar + info side-by-side -->
+              <div class="card-main-body">
+                <div class="card-avatar-col">
+                  <div class="card-avatar-frame">
+                    <div class="card-avatar-display" id="miniAvatar">🐱</div>
+                  </div>
+                  <div class="card-y2k-sticker" id="miniY2kSticker" aria-hidden="true">⭐</div>
+                </div>
+                <div class="card-info-col">
+                  <div class="card-name-display" id="miniName">Nama Kamu</div>
+                  <div class="card-role-display" id="miniRole">Jurusan / Prodi</div>
+                  <div class="card-fields">
+                    <div class="card-field-row">
+                      <span class="card-field-key">DOB</span>
+                      <span class="card-field-val" id="miniBirthdayDisplay">1 Jan 2000</span>
+                    </div>
+                    <div class="card-field-row">
+                      <span class="card-field-key">SEM</span>
+                      <span class="card-field-val" id="miniSemesterDisplay">1</span>
+                    </div>
+                  </div>
+                  <div class="card-badge" id="miniBadge">✨ Semangat!</div>
+                </div>
+              </div>
+              <!-- Footer: barcode + dots -->
+              <div class="card-footer">
+                <div class="card-barcode" aria-hidden="true" id="miniBarcode"></div>
+                <div class="card-footer-right">
+                  <div class="card-dots"><span></span><span></span><span></span></div>
+                </div>
+              </div>
+            </div>
+            <!-- Edit button below the card -->
+            <button class="btn-edit-profile mini-edit-btn" id="btnGoProfile">✏️ Edit ID Card</button>
+          </div>
+
+          <!-- Progress box -->
+          <div class="progress-box">
+            <div class="progress-header">
+              <span class="progress-label">Progress Harian</span>
+              <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div class="achievement-badges" id="achievementBadges">
+              <span class="badge locked" data-threshold="25">🌱 25%</span>
+              <span class="badge locked" data-threshold="50">🌸 50%</span>
+              <span class="badge locked" data-threshold="75">🌟 75%</span>
+              <span class="badge locked" data-threshold="100">🏆 Done!</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right: task panel -->
+        <div class="task-panel">
+          <div class="task-panel-header">
+            <h2 class="section-title serif-title">📋 To-Do List</h2>
+            <button class="btn-add-task" id="btnAddTask">＋ Tugas Baru</button>
+          </div>
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">Semua</button>
+            <button class="filter-tab" data-filter="active">Berjalan</button>
+            <button class="filter-tab" data-filter="urgent">Mendesak</button>
+            <button class="filter-tab" data-filter="done">Selesai</button>
+          </div>
+          <ul class="task-list" id="taskList"></ul>
+          <p class="empty-state" id="taskEmpty" style="display:none">Belum ada tugas. Yuk tambah! 🎉</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────────────────────
+         PAGE 2 — CALENDAR & SCHEDULE
+    ─────────────────────────────────────────────────────────── -->
+    <section class="page" id="page-schedule">
+
+      <!-- iPod-style "Now Playing" status widget (click screen/wheel to edit status) -->
+      <div class="ipod-widget" id="ipodWidget">
+        <!-- Screen: click to open status picker -->
+        <div class="ipod-screen" id="ipodScreen" role="button" tabindex="0"
+             title="Klik untuk atur status" style="cursor:pointer">
+          <div class="ipod-screen-top">
+            <span class="ipod-label">NOW PLAYING</span>
+            <div class="ipod-nav-days">
+              <button class="ipod-day-btn" id="ipodPrevDay" title="Hari sebelumnya">‹</button>
+              <span class="ipod-day-label" id="ipodDayLabel">Hari Ini</span>
+              <button class="ipod-day-btn" id="ipodNextDay" title="Hari berikutnya">›</button>
+            </div>
+          </div>
+          <div class="ipod-now-playing">
+            <div class="ipod-track-icon" id="ipodIcon">🎵</div>
+            <div class="ipod-track-info">
+              <div class="ipod-track-name" id="ipodTrackName">Free Time</div>
+              <div class="ipod-track-time" id="ipodTrackTime">Santai ☀️</div>
+            </div>
+          </div>
+          <div class="ipod-progress-bar"><div class="ipod-progress-fill" id="ipodProgressFill"></div></div>
+        </div>
+        <!-- Click wheel: also opens status picker -->
+        <div class="ipod-wheel" id="ipodWheel" role="button" tabindex="0"
+             title="Atur status">
+          <div class="ipod-wheel-center"></div>
+        </div>
+      </div>
+
+      <!-- iPod Status Picker popover (hidden by default) -->
+      <div class="ipod-status-picker" id="ipodStatusPicker" style="display:none" role="dialog" aria-label="Pilih Status">
+        <div class="ipod-status-picker-header">
+          <span class="ipod-status-picker-title">🎵 Set Status</span>
+          <button class="ipod-status-close" id="ipodStatusClose" title="Tutup">✕</button>
+        </div>
+        <div class="ipod-status-presets" id="ipodStatusPresets">
+          <button class="ipod-status-btn" data-icon="📚" data-label="Fokus Belajar">📚 Fokus Belajar</button>
+          <button class="ipod-status-btn" data-icon="💻" data-label="Lagi Nugas">💻 Lagi Nugas</button>
+          <button class="ipod-status-btn" data-icon="☕" data-label="Istirahat / Ngopi">☕ Istirahat / Ngopi</button>
+          <button class="ipod-status-btn" data-icon="✨" data-label="Free Time">✨ Free Time</button>
+          <button class="ipod-status-btn" data-icon="🎵" data-label="Dengerin Musik">🎵 Dengerin Musik</button>
+          <button class="ipod-status-btn" data-icon="🏃" data-label="Olahraga">🏃 Olahraga</button>
+          <button class="ipod-status-btn" data-icon="🍜" data-label="Makan Dulu">🍜 Makan Dulu</button>
+          <button class="ipod-status-btn" data-icon="💤" data-label="Ngantuk">💤 Ngantuk</button>
+        </div>
+        <div class="ipod-status-custom">
+          <input class="form-input" id="ipodStatusCustom" type="text"
+                 placeholder="Ketik status sendiri..." maxlength="30" />
+          <button class="ipod-status-save-custom" id="ipodStatusSaveCustom">✓</button>
+        </div>
+        <p class="ipod-status-hint">Status dari jadwal aktif diutamakan secara otomatis.</p>
+      </div>
+
+      <!-- Calendar + Schedule two-column layout -->
+      <div class="cal-page-layout">
+
+        <!-- Left: Monthly calendar -->
+        <div class="cal-panel">
+          <div class="cal-nav">
+            <button class="cal-nav-btn" id="calPrevMonth" title="Bulan Sebelumnya">‹</button>
+            <div class="cal-nav-center">
+              <span class="cal-month-label" id="calMonthLabel">Desember 2026</span>
+              <button class="cal-today-btn" id="calTodayBtn">Hari Ini</button>
+            </div>
+            <button class="cal-nav-btn" id="calNextMonth" title="Bulan Berikutnya">›</button>
+          </div>
+          <div class="cal-dow-header">
+            <span>Min</span><span>Sen</span><span>Sel</span>
+            <span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+          <div class="cal-grid" id="calGrid" role="grid" aria-label="Kalender Bulanan"></div>
+
+          <!-- Date sticker picker -->
+          <div class="cal-sticker-panel" id="calStickerPanel" style="display:none">
+            <span class="cal-sticker-label">Stiker untuk <strong id="calStickerDateLabel">—</strong></span>
+            <div class="cal-sticker-opts" id="calStickerOpts">
+              <button class="cal-sticker-btn" data-sticker="⭐" title="Bintang">⭐</button>
+              <button class="cal-sticker-btn" data-sticker="💖" title="Hati">💖</button>
+              <button class="cal-sticker-btn" data-sticker="📚" title="Buku">📚</button>
+              <button class="cal-sticker-btn" data-sticker="🎂" title="Ulang Tahun">🎂</button>
+              <button class="cal-sticker-btn" data-sticker="☕" title="Santai">☕</button>
+              <span class="cal-sticker-sep" aria-hidden="true">👻 Horror</span>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="👻" title="Hantu Gemoy">👻</button>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="🎃" title="Labu Halloween">🎃</button>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="🦇" title="Kelelawar">🦇</button>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="💀" title="Tengkorak">💀</button>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="🐈‍⬛" title="Kucing Hitam">🐈‍⬛</button>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="🕷️" title="Laba-laba">🕷️</button>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="🧪" title="Ramuan">🧪</button>
+              <button class="cal-sticker-btn cal-sticker-horror" data-sticker="🌙" title="Bulan Mistis">🌙</button>
+              <button class="cal-sticker-btn cal-sticker-clear" data-sticker="" title="Hapus Stiker">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Schedule timeline -->
+        <div class="schedule-panel">
+          <div class="schedule-header">
+            <div class="schedule-header-info">
+              <h2 class="section-title serif-title">🗓 <span id="scheduleViewLabel">Jadwal Harian</span></h2>
+              <span class="schedule-selected-date" id="scheduleSelectedDate" style="display:none"></span>
+            </div>
+            <button class="btn-add-task" id="btnAddSchedule">＋ Jadwal Baru</button>
+          </div>
+          <div class="schedule-legend">
+            <span class="legend-item" data-color="mint">🌿 Mint</span>
+            <span class="legend-item" data-color="pink">🌸 Pink</span>
+            <span class="legend-item" data-color="lavender">💜 Lavender</span>
+            <span class="legend-item" data-color="butter">🧈 Butter</span>
+            <span class="legend-item" data-color="peach">🍑 Peach</span>
+            <span class="legend-item" data-color="sky">🩵 Sky</span>
+          </div>
+          <div class="schedule-timeline" id="scheduleTimeline"></div>
+          <p class="empty-state" id="scheduleEmpty" style="display:none">Belum ada jadwal. Klik tanggal atau tambah baru! 📅</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────────────────────
+         PAGE 3 — PROFILE / ID CARD (Student Pass)
+    ─────────────────────────────────────────────────────────── -->
+    <section class="page" id="page-profile">
+      <div class="profile-layout">
+
+        <!-- ID Card (Student Pass style) -->
+        <div class="id-card-wrap">
+          <div class="id-card" id="idCard" data-card-color="blue">
+
+            <!-- Holographic shimmer overlay (dark mode) -->
+            <div class="holo-shine" aria-hidden="true"></div>
+
+            <!-- Card stickers layer -->
+            <div class="card-stickers" id="cardStickers"></div>
+
+            <!-- Header strip -->
+            <div class="card-header-strip">
+              <div class="card-header-left">
+                <span class="card-brand">✦ STUDY PASS</span>
+                <span class="card-school" id="cardSchoolDisplay">Universitas</span>
+              </div>
+              <span class="card-year" id="cardYear">2026</span>
+            </div>
+
+            <!-- Main card body: avatar + info side-by-side -->
+            <div class="card-main-body">
+              <!-- Avatar column (left) -->
+              <div class="card-avatar-col">
+                <div class="card-avatar-frame" id="cardAvatarFrame">
+                  <div class="card-avatar-display" id="cardAvatarDisplay">🐱</div>
+                </div>
+                <!-- Y2K logo/sticker slot -->
+                <div class="card-y2k-sticker" id="cardY2kSticker" aria-hidden="true">⭐</div>
+              </div>
+
+              <!-- Info column (right) -->
+              <div class="card-info-col">
+                <div class="card-name-display" id="cardNameDisplay">Nama Kamu</div>
+                <div class="card-role-display" id="cardRoleDisplay">Jurusan / Prodi</div>
+                <div class="card-fields">
+                  <div class="card-field-row">
+                    <span class="card-field-key">DOB</span>
+                    <span class="card-field-val" id="cardBirthdayDisplay">1 Jan 2000</span>
+                  </div>
+                  <div class="card-field-row">
+                    <span class="card-field-key">SEM</span>
+                    <span class="card-field-val" id="cardSemesterDisplay">1</span>
+                  </div>
+                </div>
+                <div class="card-badge-display" id="cardBadgeDisplay">✨ Semangat!</div>
+              </div>
+            </div>
+
+            <!-- Footer: barcode + dots -->
+            <div class="card-footer">
+              <div class="card-barcode" aria-hidden="true" id="cardBarcode"></div>
+              <div class="card-footer-right">
+                <div class="card-dots">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /id-card -->
+
+          <!-- Mini quote below card -->
+          <div class="card-quote-strip" id="cardQuoteStrip">"Hidup itu indah"</div>
+        </div><!-- /id-card-wrap -->
+
+        <!-- Editor form -->
+        <div class="profile-editor">
+          <h2 class="section-title serif-title">🪪 Edit ID Card</h2>
+
+          <!-- Avatar picker -->
+          <div class="form-group">
+            <label class="form-label">Avatar / Foto</label>
+            <div class="avatar-picker" id="avatarPicker">
+              <button class="avatar-opt active" data-avatar="🐱" title="Kucing">🐱</button>
+              <button class="avatar-opt" data-avatar="🐰" title="Kelinci">🐰</button>
+              <button class="avatar-opt" data-avatar="🐻" title="Beruang">🐻</button>
+              <button class="avatar-opt" data-avatar="⭐" title="Bintang">⭐</button>
+              <button class="avatar-opt" data-avatar="🌸" title="Bunga">🌸</button>
+              <button class="avatar-opt" data-avatar="☁️" title="Awan">☁️</button>
+              <label class="avatar-upload-btn" title="Upload Foto">
+                📷
+                <input type="file" id="avatarUpload" accept="image/*" style="display:none" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Name & Role -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="inputName">Nama Lengkap</label>
+              <input class="form-input" id="inputName" type="text" placeholder="Nama kamu..." maxlength="30" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputRole">Jurusan / Prodi</label>
+              <input class="form-input" id="inputRole" type="text" placeholder="Ilmu Komputer..." maxlength="30" />
+            </div>
+          </div>
+
+          <!-- School & Semester -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="inputSchool">Sekolah / Universitas</label>
+              <input class="form-input" id="inputSchool" type="text" placeholder="Universitas..." maxlength="30" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputSemester">Semester / Tingkat</label>
+              <input class="form-input" id="inputSemester" type="text" placeholder="3" maxlength="6" />
+            </div>
+          </div>
+
+          <!-- Birthday & Badge -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="inputBirthday">Tanggal Lahir</label>
+              <input class="form-input" id="inputBirthday" type="text" placeholder="1 Jan 2000" maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inputBadge">Status / Mood</label>
+              <input class="form-input" id="inputBadge" type="text" placeholder="✨ Semangat!" maxlength="20" />
+            </div>
+          </div>
+
+          <!-- Quote -->
+          <div class="form-group">
+            <label class="form-label" for="inputQuote">Kutipan Favorit</label>
+            <input class="form-input" id="inputQuote" type="text" placeholder="Hidup itu indah..." maxlength="60" />
+          </div>
+
+          <!-- Y2K / Cute-Horror sticker logo for card corner -->
+          <div class="form-group">
+            <label class="form-label">Logo / Stiker Y2K di Kartu</label>
+            <div class="y2k-sticker-picker" id="y2kStickerPicker">
+              <button class="y2k-sticker-opt active" data-sticker="⭐">⭐</button>
+              <button class="y2k-sticker-opt" data-sticker="💖">💖</button>
+              <button class="y2k-sticker-opt" data-sticker="🌙">🌙</button>
+              <button class="y2k-sticker-opt" data-sticker="✨">✨</button>
+              <button class="y2k-sticker-opt" data-sticker="👻">👻</button>
+              <button class="y2k-sticker-opt" data-sticker="🎃">🎃</button>
+              <button class="y2k-sticker-opt" data-sticker="🦇">🦇</button>
+              <button class="y2k-sticker-opt" data-sticker="💀">💀</button>
+              <button class="y2k-sticker-opt" data-sticker="🐈‍⬛">🐈‍⬛</button>
+              <button class="y2k-sticker-opt" data-sticker="🕷️">🕷️</button>
+            </div>
+          </div>
+
+          <!-- Card colour -->
+          <div class="form-group">
+            <label class="form-label">Warna Kartu</label>
+            <div class="card-color-picker" id="cardColorPicker">
+              <button class="color-opt active" data-color="blue"   style="background:#BAE6FD" title="Sky Blue"></button>
+              <button class="color-opt" data-color="green"  style="background:#BCEAD5" title="Mint Green"></button>
+              <button class="color-opt" data-color="pink"   style="background:#FBCFE8" title="Cherry Blossom"></button>
+              <button class="color-opt" data-color="purple" style="background:#E9D5FF" title="Lavender"></button>
+              <button class="color-opt" data-color="yellow" style="background:#FEF08A" title="Butter Yellow"></button>
+              <button class="color-opt" data-color="peach"  style="background:#FED7AA" title="Peach"></button>
+            </div>
+          </div>
+
+          <!-- Decorative stickers on card surface -->
+          <div class="form-group">
+            <label class="form-label">Stiker di Permukaan Kartu</label>
+            <div class="sticker-toggles" id="stickerToggles">
+              <button class="sticker-btn active" data-sticker="stars">⭐ Bintang</button>
+              <button class="sticker-btn" data-sticker="hearts">💖 Hati</button>
+              <button class="sticker-btn" data-sticker="sparkles">✨ Kilauan</button>
+              <button class="sticker-btn sticker-horror" data-sticker="spooky">👻 Spooky</button>
+              <button class="sticker-btn sticker-horror" data-sticker="halloween">🎃 Halloween</button>
+              <button class="sticker-btn sticker-horror" data-sticker="bats">🦇 Kelelawar</button>
+            </div>
+          </div>
+
+          <button class="btn-save-profile" id="btnSaveProfile">💾 Simpan ID Card</button>
+        </div><!-- /profile-editor -->
+
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────────────────────
+         PAGE 4 — COURSES / FOLDERS (Folderly-style map cards)
+    ─────────────────────────────────────────────────────────── -->
+    <section class="page" id="page-folders">
+
+      <!-- All-folders grid view -->
+      <div class="folders-layout" id="foldersAllView">
+        <div class="folders-header">
+          <h2 class="section-title serif-title">📁 My Courses</h2>
+          <button class="btn-add-task" id="btnAddFolder">＋ Folder Baru</button>
+        </div>
+        <div class="folders-grid" id="foldersGrid"></div>
+        <p class="empty-state" id="foldersEmpty" style="display:none">Belum ada folder. Buat folder pertamamu! 📂</p>
+      </div>
+
+      <!-- Folder detail view -->
+      <div class="folder-detail-view" id="folderDetailView" style="display:none">
+        <div class="folder-detail-header">
+          <button class="btn-back-folders" id="btnBackFolders">‹ Kembali</button>
+          <div class="folder-detail-title-wrap">
+            <span class="folder-detail-icon" id="folderDetailIcon">📁</span>
+            <div>
+              <h2 class="section-title" id="folderDetailName">Nama Folder</h2>
+              <p class="folder-detail-meta" id="folderDetailMeta">—</p>
+            </div>
+          </div>
+          <button class="btn-add-task" id="btnAddMaterial">＋ Tambah Materi</button>
+        </div>
+
+        <!-- Folder info row (editable on click) -->
+        <div class="folder-info-row" id="folderInfoRow">
+          <div class="folder-info-chip" id="chipDosen">👨‍🏫 <span id="folderDosenDisplay">—</span></div>
+          <div class="folder-info-chip" id="chipJadwal">📅 <span id="folderJadwalDisplay">—</span></div>
+          <div class="folder-info-chip" id="chipRuang">📍 <span id="folderRuangDisplay">—</span></div>
+          <button class="btn-edit-info" id="btnEditFolderInfo" title="Edit info folder">✏️ Edit Info</button>
+        </div>
+
+        <!-- Sub-tabs inside folder -->
+        <div class="folder-sub-tabs" id="folderSubTabs">
+          <button class="folder-sub-tab active" data-subtab="notes">📝 Catatan</button>
+          <button class="folder-sub-tab" data-subtab="files">📄 File & Materi</button>
+          <button class="folder-sub-tab" data-subtab="links">🔗 Tautan</button>
+        </div>
+
+        <!-- Sub-tab content panels -->
+        <div class="folder-sub-content">
+          <div class="sub-panel active" id="subpanel-notes">
+            <div class="materials-list" id="materialsList"></div>
+            <p class="empty-state" id="materialsEmpty" style="display:none">Belum ada catatan. Tambahkan sekarang! 📖</p>
+          </div>
+          <div class="sub-panel" id="subpanel-files">
+            <div class="materials-list" id="filesList"></div>
+            <p class="empty-state" id="filesEmpty" style="display:none">Belum ada file. Tambahkan materi! 📄</p>
+          </div>
+          <div class="sub-panel" id="subpanel-links">
+            <div class="links-list" id="linksList"></div>
+            <p class="empty-state" id="linksEmpty" style="display:none">Belum ada tautan. Tambahkan link referensi! 🔗</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MODALS
+  ═══════════════════════════════════════════════════════════ -->
+
+  <!-- Task modal -->
+  <div class="modal-overlay" id="modalTask" role="dialog" aria-modal="true" aria-label="Tambah/Edit Tugas">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTaskTitle">＋ Tugas Baru</h3>
+        <button class="modal-close" data-modal="modalTask">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="taskInput">Nama Tugas</label>
+        <input class="form-input" id="taskInput" type="text" placeholder="Nama tugas..." maxlength="60" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="taskDetail">Detail / Catatan</label>
+        <textarea class="form-input form-textarea" id="taskDetail" placeholder="Catatan tambahan..." maxlength="200" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="taskStatus">Status</label>
+          <select class="form-input form-select" id="taskStatus">
+            <option value="active">🟢 Berjalan</option>
+            <option value="urgent">🔴 Mendesak</option>
+            <option value="done">✅ Selesai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="taskFolder">Folder</label>
+          <select class="form-input form-select" id="taskFolder">
+            <option value="">— Tanpa Folder —</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" data-modal="modalTask">Batal</button>
+        <button class="btn-modal-save" id="btnSaveTask">Simpan Tugas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule modal -->
+  <div class="modal-overlay" id="modalSchedule" role="dialog" aria-modal="true" aria-label="Tambah/Edit Jadwal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalScheduleTitle">＋ Jadwal Baru</h3>
+        <button class="modal-close" data-modal="modalSchedule">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="scheduleDate">Tanggal</label>
+        <input class="form-input" id="scheduleDate" type="date" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="scheduleStart">Jam Mulai</label>
+          <input class="form-input" id="scheduleStart" type="time" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="scheduleEnd">Jam Selesai</label>
+          <input class="form-input" id="scheduleEnd" type="time" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="scheduleName">Nama Kegiatan</label>
+        <input class="form-input" id="scheduleName" type="text" placeholder="Nama kegiatan..." maxlength="60" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="scheduleLocation">Lokasi / Ruangan (opsional)</label>
+        <input class="form-input" id="scheduleLocation" type="text" placeholder="Ruang B-204..." maxlength="40" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="scheduleNote">Catatan</label>
+        <textarea class="form-input form-textarea" id="scheduleNote" placeholder="Catatan kegiatan..." maxlength="200" rows="2"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Label Warna</label>
+        <div class="color-label-picker" id="colorLabelPicker">
+          <button class="color-label-btn active" data-color="mint">🌿 Mint</button>
+          <button class="color-label-btn" data-color="pink">🌸 Pink</button>
+          <button class="color-label-btn" data-color="lavender">💜 Lavender</button>
+          <button class="color-label-btn" data-color="butter">🧈 Butter</button>
+          <button class="color-label-btn" data-color="peach">🍑 Peach</button>
+          <button class="color-label-btn" data-color="sky">🩵 Sky</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" data-modal="modalSchedule">Batal</button>
+        <button class="btn-modal-save" id="btnSaveSchedule">Simpan Jadwal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder modal -->
+  <div class="modal-overlay" id="modalFolder" role="dialog" aria-modal="true" aria-label="Tambah/Edit Folder">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalFolderTitle">📁 Folder Baru</h3>
+        <button class="modal-close" data-modal="modalFolder">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="folderName">Nama Folder / Mata Kuliah</label>
+        <input class="form-input" id="folderName" type="text" placeholder="Contoh: Basis Data..." maxlength="40" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Warna Folder</label>
+        <div class="folder-color-picker" id="folderColorPicker">
+          <button class="folder-color-btn active" data-color="blue">🔵 Biru</button>
+          <button class="folder-color-btn" data-color="green">🟢 Hijau</button>
+          <button class="folder-color-btn" data-color="pink">🔴 Pink</button>
+          <button class="folder-color-btn" data-color="purple">🟣 Ungu</button>
+          <button class="folder-color-btn" data-color="yellow">🟡 Kuning</button>
+          <button class="folder-color-btn" data-color="peach">🟠 Peach</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" data-modal="modalFolder">Batal</button>
+        <button class="btn-modal-save" id="btnSaveFolder">Simpan Folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder info edit modal -->
+  <div class="modal-overlay" id="modalFolderInfo" role="dialog" aria-modal="true" aria-label="Edit Info Folder">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">✏️ Info Folder</h3>
+        <button class="modal-close" data-modal="modalFolderInfo">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="folderInfoDosen">Dosen / Pengajar</label>
+          <input class="form-input" id="folderInfoDosen" type="text" placeholder="Nama dosen..." maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="folderInfoJadwal">Jadwal / Hari</label>
+          <input class="form-input" id="folderInfoJadwal" type="text" placeholder="Senin 08.00..." maxlength="30" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="folderInfoRuang">Lokasi / Ruangan</label>
+        <input class="form-input" id="folderInfoRuang" type="text" placeholder="Ruang B-204..." maxlength="30" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" data-modal="modalFolderInfo">Batal</button>
+        <button class="btn-modal-save" id="btnSaveFolderInfo">Simpan Info</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Material modal -->
+  <div class="modal-overlay" id="modalMaterial" role="dialog" aria-modal="true" aria-label="Tambah/Edit Materi">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalMaterialTitle">📖 Tambah Materi</h3>
+        <button class="modal-close" data-modal="modalMaterial">✕</button>
+      </div>
+      <!-- Tab selector inside modal -->
+      <div class="modal-type-tabs">
+        <button class="modal-type-tab active" data-type="note">📝 Catatan</button>
+        <button class="modal-type-tab" data-type="file">📄 File/Materi</button>
+        <button class="modal-type-tab" data-type="link">🔗 Tautan</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="materialTitle">Judul / Nama</label>
+        <input class="form-input" id="materialTitle" type="text" placeholder="Contoh: Pertemuan 3 - Normalisasi DB..." maxlength="80" />
+      </div>
+      <div class="form-group" id="materialNotesGroup">
+        <label class="form-label" for="materialNotes">Ringkasan / Catatan</label>
+        <textarea class="form-input form-textarea" id="materialNotes" placeholder="Tulis poin penting..." maxlength="600" rows="4"></textarea>
+      </div>
+      <div class="form-group" id="materialLinkGroup">
+        <label class="form-label" for="materialLink">Tautan (URL)</label>
+        <input class="form-input" id="materialLink" type="url" placeholder="https://drive.google.com/..." maxlength="300" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status Pemahaman</label>
+        <div class="material-status-picker" id="materialStatusPicker">
+          <button class="material-status-btn active" data-status="paham">✅ Sudah Paham</button>
+          <button class="material-status-btn" data-status="ulang">🔁 Perlu Diulang</button>
+          <button class="material-status-btn" data-status="ujian">⚠️ Penting Ujian</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel" data-modal="modalMaterial">Batal</button>
+        <button class="btn-modal-save" id="btnSaveMaterial">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Add modal -->
+  <div class="modal-overlay" id="modalQuickAdd" role="dialog" aria-modal="true" aria-label="Tambah Cepat">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">⚡ Tambah Cepat</h3>
+        <button class="modal-close" data-modal="modalQuickAdd">✕</button>
+      </div>
+      <p class="quick-add-label">Mau tambah apa?</p>
+      <div class="quick-add-buttons">
+        <button class="btn-quick-choice" id="qaTask">📋 Tugas Baru</button>
+        <button class="btn-quick-choice" id="qaSchedule">🗓 Jadwal Baru</button>
+        <button class="btn-quick-choice" id="qaFolder">📁 Folder Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti container -->
+  <div class="confetti-container" id="confettiContainer" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
